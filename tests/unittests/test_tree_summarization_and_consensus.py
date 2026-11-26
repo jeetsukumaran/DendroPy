@@ -39,7 +39,8 @@ from support import dendropytest
 
 class TestConsensusMissingEdgeLengths(unittest.TestCase):
 
-    def _summarize(self, root_lengths, missing_tip=False, include_edge_lengths=True):
+    def _summarize(self, root_lengths, missing_tip=False, include_edge_lengths=True,
+            expect_warning=False):
         namespace = dendropy.TaxonNamespace()
         distribution = dendropy.SplitDistribution(taxon_namespace=namespace)
         for index, root_length in enumerate(root_lengths):
@@ -55,10 +56,10 @@ class TestConsensusMissingEdgeLengths(unittest.TestCase):
             warnings.simplefilter("always", UserWarning)
             result = treesum.TreeSummarizer().tree_from_splits(
                     distribution, include_edge_lengths=include_edge_lengths)
-        if include_edge_lengths and (None in root_lengths or missing_tip):
+        if expect_warning:
             self.assertEqual(len(caught), 1)
             self.assertIs(caught[0].category, UserWarning)
-            self.assertIn("missing lengths (None)", str(caught[0].message))
+            self.assertIn("mix numeric and missing lengths (None)", str(caught[0].message))
             self.assertEqual(caught[0].filename, __file__)
         else:
             self.assertEqual(caught, [])
@@ -66,12 +67,18 @@ class TestConsensusMissingEdgeLengths(unittest.TestCase):
         return result
 
     def test_omitted_root_lengths_stay_undefined(self):
+        # No sample has a root length, so there is nothing to warn about.
         result = self._summarize([None, None])
         self.assertIsNone(result.seed_node.edge.length)
         self.assertAlmostEqual(result.find_node_with_taxon_label("A").edge.length, 1.5)
 
+    def test_partly_omitted_root_lengths_warn(self):
+        result = self._summarize([1.0, None], expect_warning=True)
+        self.assertIsNone(result.seed_node.edge.length)
+        self.assertAlmostEqual(result.find_node_with_taxon_label("A").edge.length, 1.5)
+
     def test_incomplete_edge_sample_stays_undefined(self):
-        result = self._summarize([0.0, None], missing_tip=True)
+        result = self._summarize([0.0, None], missing_tip=True, expect_warning=True)
         self.assertIsNone(result.seed_node.edge.length)
         self.assertIsNone(result.find_node_with_taxon_label("A").edge.length)
         self.assertAlmostEqual(result.find_node_with_taxon_label("B").edge.length, 2.5)

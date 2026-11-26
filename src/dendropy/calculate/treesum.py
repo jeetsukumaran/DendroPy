@@ -59,7 +59,8 @@ class TreeSummarizer(object):
         """Returns a consensus tree from splits in ``split_distribution``.
 
         Edge lengths remain undefined if any sampled length is None. A
-        UserWarning is issued if any consensus edge has such missing lengths.
+        UserWarning is issued if any consensus edge mixes missing and
+        numeric length samples.
 
         If include_edge_length_var is True, then the sample variance of the
             edge length will also be calculated and will be stored as
@@ -105,7 +106,7 @@ class TreeSummarizer(object):
         else:
             split_edge_lengths = None
 
-        has_missing_edge_lengths = False
+        has_some_missing_edge_lengths = False
         for node in con_tree.postorder_node_iter():
             split = node.edge.bipartition.split_bitmask
             if split in split_freqs:
@@ -117,13 +118,13 @@ class TreeSummarizer(object):
                     elen = mean
                 else:
                     elen = None
-                    has_missing_edge_lengths |= None in edges
+                    has_some_missing_edge_lengths |= any(e is not None for e in edges)
                 node.edge.length = elen
 
-        if has_missing_edge_lengths:
+        if has_some_missing_edge_lengths:
             warnings.warn(
                 "Some consensus edge lengths are undefined because their "
-                "samples contain missing lengths (None).",
+                "samples mix numeric and missing lengths (None).",
                 UserWarning,
                 stacklevel=2,
             )
