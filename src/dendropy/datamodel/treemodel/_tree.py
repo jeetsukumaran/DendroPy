@@ -3341,7 +3341,9 @@ class Tree(
             ``ultrametricity_precision``, then a ValueError exception will be
             raised indicating deviation from ultrametricity. If
             ``ultrametricity_precision`` is negative or False, then this check
-            will be skipped.
+            will be skipped. Branch lengths read as Python floats can accumulate
+            small rounding errors along paths. Use a tolerance appropriate to
+            the numerical precision and units of the branch lengths.
         is_force_max_age: bool
             If ``is_force_max_age`` is |True|, then each node will be set to the
             maximum possible age, by being set to the oldest age given its
