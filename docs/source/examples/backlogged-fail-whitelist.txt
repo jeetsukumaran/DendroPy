@@ -10,7 +10,6 @@ ds2.py
 paup_estimate_model.py
 paup_estimate_tree_ml.py
 pdm_tns1.py
-preorder_filtered_edge_iteration.py
 raxml_estimate_tree.py
 seqgen.py
 taxa_mgmt1a.py
