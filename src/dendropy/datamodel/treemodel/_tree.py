@@ -3341,9 +3341,7 @@ class Tree(
             ``ultrametricity_precision``, then a ValueError exception will be
             raised indicating deviation from ultrametricity. If
             ``ultrametricity_precision`` is negative or False, then this check
-            will be skipped. Branch lengths read as Python floats can accumulate
-            small rounding errors along paths. Use a tolerance appropriate to
-            the numerical precision and units of the branch lengths.
+            will be skipped.
         is_force_max_age: bool
             If ``is_force_max_age`` is |True|, then each node will be set to the
             maximum possible age, by being set to the oldest age given its
@@ -3475,7 +3473,12 @@ class Tree(
         Adds attribute "root_distance" to each node, with value set to the
         sum of edge lengths from the node to the root. Returns list of
         distances. If ``return_leaf_distances_only`` is True, then only
-        leaf distances will be true.
+        leaf distances are returned.
+
+        The root distance starts at ``0.0``, so numeric edge lengths must
+        support addition to a Python ``float``. Standard integer and floating
+        point lengths work, while ``decimal.Decimal`` does not. Summing
+        floating point lengths may accumulate rounding error.
         """
         dists = []
         for node in self.preorder_node_iter():
@@ -3546,7 +3549,11 @@ class Tree(
 
     def max_distance_from_root(self):
         """
-        Returns distance of node furthest from root.
+        Returns the distance from the root to its furthest leaf.
+
+        See :meth:`calc_node_root_distances` for supported edge lengths.
+        When comparing distances expected to be equal, use a tolerance
+        appropriate for the branch-length units and scale.
         """
         dists = self.calc_node_root_distances()
         return max(dists)
