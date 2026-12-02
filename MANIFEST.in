@@ -4,6 +4,7 @@ include LICENSE.rst
 include doc/Makefile
 recursive-include doc/source *
 recursive-include tests/data *
+recursive-include tests *.py
 global-exclude .DS_Store
 global-exclude *.pyc
 global-exclude .gitignore
