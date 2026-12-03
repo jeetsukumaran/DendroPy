@@ -58,10 +58,6 @@ class TreeSummarizer(object):
             include_edge_lengths=True):
         """Returns a consensus tree from splits in ``split_distribution``.
 
-        Edge lengths remain undefined if any sampled length is None. A
-        UserWarning is issued if any consensus edge mixes missing and
-        numeric length samples.
-
         If include_edge_length_var is True, then the sample variance of the
             edge length will also be calculated and will be stored as
             a length_var attribute.
@@ -118,6 +114,7 @@ class TreeSummarizer(object):
                     elen = mean
                 else:
                     elen = None
+                    # only warn if None is mixed with valid values
                     has_some_missing_edge_lengths |= any(e is not None for e in edges)
                 node.edge.length = elen
 
