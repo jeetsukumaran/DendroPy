@@ -100,9 +100,8 @@ class PhylipWriter(ioservice.DataWriter):
                 taxon_label_map[taxon] = label
             spacer = "  "
         maxlen = max([len(str(label)) for label in taxon_label_map.values()])
-        n_seqs = len(char_matrix)
         n_sites = char_matrix.max_sequence_size
-        stream.write("%d %d\n" % (n_seqs, n_sites))
+        rows = []
         for taxon in char_matrix.taxon_namespace:
             label = taxon_label_map[taxon]
             if taxon in char_matrix:
@@ -110,7 +109,10 @@ class PhylipWriter(ioservice.DataWriter):
             else:
                 seq_vec = ""
             if len(seq_vec) or (not self.suppress_missing_taxa):
-                stream.write("%s%s%s\n" % ( label.ljust(maxlen), spacer, str(seq_vec)))
+                rows.append("%s%s%s\n" % ( label.ljust(maxlen), spacer, str(seq_vec)))
+        # The header counts the rows written, not the matrix.
+        stream.write("%d %d\n" % (len(rows), n_sites))
+        stream.writelines(rows)
 
     def get_taxon_label_map(self, taxon_namespace):
         taxon_label_map = {}

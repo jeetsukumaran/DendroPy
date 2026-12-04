@@ -117,5 +117,18 @@ class PhylipWriterCharactersVariantsTestCase(dendropytest.ExtendedTestCase):
             self.assertEqual(len(t.label), 10)
             self.assertEqual(d2[t].symbols_as_string(), "AACGT")
 
+    def test_header_counts_rows_written(self):
+        tns = dendropy.TaxonNamespace(["a", "b", "c"])
+        d = dendropy.DnaCharacterMatrix(taxon_namespace=tns)
+        d[tns[0]] = "ACGT"
+        d[tns[1]] = ""
+        # "c" has no sequence in the matrix
+        for suppress_missing_taxa in (False, True):
+            s = d.as_string("phylip", suppress_missing_taxa=suppress_missing_taxa)
+            lines = s.splitlines()
+            self.assertEqual(lines[0], "%d 4" % (len(lines) - 1))
+        d2 = dendropy.DnaCharacterMatrix.get_from_string(s, "phylip")
+        self.assertEqual([t.label for t in d2.taxon_namespace], ["a"])
+
 if __name__ == "__main__":
     unittest.main()
