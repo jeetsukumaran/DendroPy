@@ -812,10 +812,11 @@ class NodeToNodeDistancesTest(unittest.TestCase):
                     schema='newick',
                     suppress_leaf_node_taxa=True)
             ndm = tree.node_distance_matrix()
-            reference_table = container.DataTable.from_csv(
-                    src=open(pathmap.other_source_path(distances_filename)),
-                    default_data_type=float,
-                    delimiter=",")
+            with open(pathmap.other_source_path(distances_filename)) as src:
+                reference_table = container.DataTable.from_csv(
+                        src=src,
+                        default_data_type=float,
+                        delimiter=",")
             for nd1 in tree.postorder_node_iter():
                 for nd2 in tree.postorder_node_iter():
                     d = ndm.distance(nd1, nd2, is_weighted_edge_distances=is_weighted)
