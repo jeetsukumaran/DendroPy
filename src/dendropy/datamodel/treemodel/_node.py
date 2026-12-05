@@ -1231,6 +1231,13 @@ class Node(basemodel.DataObject, basemodel.Annotable):
         """
         Returns a clone of the structure descending from this node.
 
+        The result is the new subtree's seed node. The clone retains the
+        original node label and taxon reference, plus the edge label and
+        length. Node and edge annotations are not copied. To obtain a
+        standalone tree, pass the returned node as ``seed_node`` to
+        ``dendropy.Tree``, or use ``Tree.extract_tree`` to extract from
+        an existing tree.
+
         Parameters
         ----------
         extraction_source_reference_attr_name : str
