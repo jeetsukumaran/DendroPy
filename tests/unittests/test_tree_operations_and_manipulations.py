@@ -736,6 +736,14 @@ class TreeRerootingTests(dendropytest.ExtendedTestCase):
 
 class ResolvePolytomiesTestCase(dendropytest.ExtendedTestCase):
 
+    def test_resolve_polytomies_returns_original_node_count(self):
+        tree = dendropy.Tree.get_from_string("[&R] ((a,b,c),d,e,f);", "newick")
+        self.assertEqual(tree.resolve_polytomies(rng=MockRandom()), 2)
+        self.assertEqual(tree.resolve_polytomies(), 0)
+
+        tree = dendropy.Tree.get_from_string("[&R] ((a,b,c),d,e,f);", "newick")
+        self.assertEqual(tree.resolve_polytomies(limit=3), 1)
+
     def verify_resolve_polytomies(self, tree_string, rng):
         tree = dendropy.Tree.get_from_string(tree_string, "newick")
         if "&U" in tree_string:

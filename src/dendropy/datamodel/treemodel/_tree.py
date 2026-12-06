@@ -2839,6 +2839,12 @@ class Tree(
             ``random.sample()``
             If ``rng`` is |None|, then polytomy is broken deterministically by
             repeatedly joining pairs of children.
+
+        Returns
+        -------
+        int
+            Number of original nodes whose children were resolved, or zero if
+            no nodes exceeded the limit.
         """
         polytomies = []
         for node in self.postorder_node_iter():
@@ -2886,6 +2892,7 @@ class Tree(
                     node.add_child(nn1)
         if update_bipartitions:
             self.update_bipartitions()
+        return len(polytomies)
 
     def prune_subtree(
         self, node, update_bipartitions=False, suppress_unifurcations=True
