@@ -24,6 +24,7 @@ Tree summarization and consensus tree building.
 
 import copy
 import collections
+import warnings
 import dendropy
 from dendropy.calculate.statistics import mean_and_sample_variance
 
@@ -92,7 +93,7 @@ class TreeSummarizer(object):
         if include_edge_lengths:
             split_edge_lengths = {}
             for split, edges in split_distribution.split_edge_lengths.items():
-                if len(edges) > 0:
+                if len(edges) > 0 and None not in edges:
                     mean, var = mean_and_sample_variance(edges)
                     elen = mean
                 else:
@@ -101,19 +102,29 @@ class TreeSummarizer(object):
         else:
             split_edge_lengths = None
 
+        has_some_missing_edge_lengths = False
         for node in con_tree.postorder_node_iter():
             split = node.edge.bipartition.split_bitmask
             if split in split_freqs:
                 self.map_split_support_to_node(node=node, split_support=split_freqs[split])
             if include_edge_lengths and split in split_distribution.split_edge_lengths:
                 edges = split_distribution.split_edge_lengths[split]
-                if len(edges) > 0:
+                if len(edges) > 0 and None not in edges:
                     mean, var = mean_and_sample_variance(edges)
                     elen = mean
                 else:
                     elen = None
+                    # only warn if None is mixed with valid values
+                    has_some_missing_edge_lengths |= any(e is not None for e in edges)
                 node.edge.length = elen
 
+        if has_some_missing_edge_lengths:
+            warnings.warn(
+                "Some consensus edge lengths are undefined because their "
+                "samples mix numeric and missing lengths (None).",
+                UserWarning,
+                stacklevel=2,
+            )
         return con_tree
 
     def compose_support_label(self, split_support_freq):
@@ -498,4 +509,3 @@ class TopologyCounter(object):
 
 ## TreeCounter
 ##############################################################################
-
