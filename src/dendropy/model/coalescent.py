@@ -488,6 +488,14 @@ def contained_coalescent_tree(
             A dictionary with nodes of ``containing_tree`` as keys and a list of gene
             tree nodes that are uncoalesced as values.
 
+    Branch durations and sampled waiting times are combined using Python
+    floating point arithmetic. Use integer or floating point edge lengths in
+    ``containing_tree``. ``decimal.Decimal`` edge lengths are unsupported.
+    Small rounding differences can accumulate when summing branch lengths.
+    Lineages that do not coalesce within the containing tree can also continue
+    coalescing above its root, so the returned tree's maximum root distance
+    can be greater than that of the containing tree.
+
     Note that this function does very much the same thing as
     ``constrained_kingman_tree()``, but provides a very different API.
     """

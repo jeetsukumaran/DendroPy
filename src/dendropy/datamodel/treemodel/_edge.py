@@ -17,8 +17,11 @@ class Edge(basemodel.DataObject, basemodel.Annotable):
         head_node : |Node|, optional
             Node from to which this edge links, i.e., the child node of this
             node ``tail_node``.
-        length : numerical, optional
-            A value representing the weight of the edge.
+        length : float or int, optional
+            The edge weight, or ``None`` if no length is specified. Values are
+            stored as supplied, and Newick readers parse lengths as ``float``
+            by default. Some tree calculations, including root distances,
+            combine lengths with floats and do not support ``Decimal``.
         rootedge : boolean, optional
             Is the child node of this edge the root or seed node of the tree?
         label : string, optional
