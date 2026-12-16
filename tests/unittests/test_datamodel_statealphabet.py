@@ -448,7 +448,7 @@ class DnaStateAlphabetTest(
 
         # note reverse polarity here: from referenced to referencing
         self.additional_synonyms_map = collections.OrderedDict()
-        self.additional_synonyms_map["N"] = "X"
+        self.additional_synonyms_map["N"] = "Xx"
 
         self.expected_polymorphic_state_symbols = list(self.polymorphic_symbol_mappings.keys())
         self.expected_ambiguous_state_symbols = list(self.ambiguous_symbol_mappings.keys())
@@ -483,7 +483,7 @@ class RnaStateAlphabetTest(
 
         # note reverse polarity here: from referenced to referencing
         self.additional_synonyms_map = collections.OrderedDict()
-        self.additional_synonyms_map["N"] = "X"
+        self.additional_synonyms_map["N"] = "Xx"
 
         self.expected_polymorphic_state_symbols = list(self.polymorphic_symbol_mappings.keys())
         self.expected_ambiguous_state_symbols = list(self.ambiguous_symbol_mappings.keys())
@@ -518,7 +518,7 @@ class NucleotideStateAlphabetTest(
 
         # note reverse polarity here: from referenced to referencing
         self.additional_synonyms_map = collections.OrderedDict()
-        self.additional_synonyms_map["N"] = "X"
+        self.additional_synonyms_map["N"] = "Xx"
 
         self.expected_polymorphic_state_symbols = list(self.polymorphic_symbol_mappings.keys())
         self.expected_ambiguous_state_symbols = list(self.ambiguous_symbol_mappings.keys())

@@ -93,5 +93,21 @@ class FastaProteinReaderTestCase(
                 check_column_annotations=False,
                 check_cell_annotations=False)
 
+class FastaSymbolSynonymCaseTestCase(dendropytest.ExtendedTestCase):
+
+    def test_synonym_is_read_in_either_case(self):
+        # "X" is a synonym of "N" in the nucleotide alphabets, which are
+        # case-insensitive, so "x" reads as "N" too.
+        for matrix_type, symbols in (
+                (dendropy.DnaCharacterMatrix, "ACGT"),
+                (dendropy.RnaCharacterMatrix, "ACGU"),
+                (dendropy.NucleotideCharacterMatrix, "ACGT"),
+                ):
+            src = ">a\n{s}Xx\n>b\n{s}nN\n".format(s=symbols)
+            m = matrix_type.get(data=src, schema="fasta")
+            a = m[m.taxon_namespace.get_taxon("a")]
+            self.assertEqual(a[4].symbol, "N", matrix_type.__name__)
+            self.assertEqual(a[5].symbol, "N", matrix_type.__name__)
+
 if __name__ == "__main__":
     unittest.main()
