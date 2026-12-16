@@ -93,5 +93,30 @@ class FastaProteinReaderTestCase(
                 check_column_annotations=False,
                 check_cell_annotations=False)
 
+class FastaLineEndingTestCase(dendropytest.ExtendedTestCase):
+
+    def test_string_source_reads_as_file_source(self):
+        # A file opened in text mode ends lines at "\n", "\r\n" and "\r".
+        # Text given as a string must read the same way.
+        import tempfile
+        lines = [">a", "ACGT", ">b", "ACGA", ">c", "AAAA"]
+        for ending in ("\n", "\r\n", "\r"):
+            src = ending.join(lines) + ending
+            with tempfile.TemporaryDirectory() as folder:
+                path = os.path.join(folder, "src.fasta")
+                with open(path, "w", newline="") as f:
+                    f.write(src)
+                from_path = dendropy.DnaCharacterMatrix.get(path=path, schema="fasta")
+            from_data = dendropy.DnaCharacterMatrix.get(data=src, schema="fasta")
+            dataset = dendropy.DataSet()
+            dataset.read(data=src, schema="fasta", data_type="dna")
+            read_into = dataset.char_matrices[0]
+            for m in (from_path, from_data, read_into):
+                self.assertEqual([t.label for t in m.taxon_namespace], ["a", "b", "c"], repr(ending))
+                self.assertEqual(
+                        [str(m[t]) for t in m.taxon_namespace],
+                        ["ACGT", "ACGA", "AAAA"],
+                        repr(ending))
+
 if __name__ == "__main__":
     unittest.main()

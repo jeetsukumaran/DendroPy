@@ -33,6 +33,15 @@ from dendropy.utility import urlio
 from dendropy.utility import error
 from dendropy.utility import deprecate
 
+def _text_stream(text):
+    """
+    Returns a stream over ``text`` that ends lines as a file opened in text
+    mode does: at "\\n", "\\r\\n" and "\\r", each read as "\\n". A plain
+    ``StringIO`` ends lines at "\\n" only, so text with "\\r" line endings
+    would otherwise read differently from the same text in a file.
+    """
+    return StringIO(text, newline=None)
+
 ##############################################################################
 ## Keyword Processor
 
@@ -241,7 +250,7 @@ class Deserializable(object):
             New instance of object, constructed and populated from data given
             in source.
         """
-        ssrc = StringIO(src)
+        ssrc = _text_stream(src)
         return cls._parse_and_create_from_stream(stream=ssrc,
                 schema=schema,
                 **kwargs)
@@ -271,7 +280,7 @@ class Deserializable(object):
             in source.
         """
         text = urlio.read_url(src, strip_markup=strip_markup)
-        ssrc = StringIO(text)
+        ssrc = _text_stream(text)
         try:
             return cls._parse_and_create_from_stream(
                     stream=ssrc,
@@ -439,7 +448,7 @@ class MultiReadable(object):
                 - |CharacterMatrix|: number of sequences
                 - |DataSet|: ``tuple`` (number of taxon namespaces, number of tree lists, number of matrices)
         """
-        s = StringIO(src)
+        s = _text_stream(src)
         return self._parse_and_add_from_stream(stream=s, schema=schema, **kwargs)
 
     def read_from_url(self, src, schema, **kwargs):
@@ -470,7 +479,7 @@ class MultiReadable(object):
                 - |DataSet|: ``tuple`` (number of taxon namespaces, number of tree lists, number of matrices)
         """
         src_str = urlio.read_url(src)
-        s = StringIO(src_str)
+        s = _text_stream(src_str)
         return self._parse_and_add_from_stream(stream=s, schema=schema, **kwargs)
 
 ##############################################################################
