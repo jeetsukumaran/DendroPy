@@ -134,7 +134,9 @@ class StateAlphabet(
         mechanism by which states with multiple symbols can be managed. For
         example, an ambiguous state, "unknown", representing all fundamental
         states might be defined with '?' as its primary symbol, and a synonym
-        symbol for this state might be 'X'.
+        symbol for this state might be 'X'. If the state alphabet is
+        case-insensitive, each synonym is also defined in its other case
+        ('x'), as each state symbol is.
 
     """
 
@@ -211,6 +213,15 @@ class StateAlphabet(
             if symbol_synonyms:
                 for k in symbol_synonyms:
                     self.new_symbol_synonym(k, symbol_synonyms[k])
+                    # A case-insensitive alphabet accepts each state symbol in
+                    # either case (see ``new_fundamental_state`` and
+                    # ``new_ambiguous_state``), so it accepts each synonym in
+                    # either case as well.
+                    if not self._is_case_sensitive:
+                        state = self._direct_get_state_for_symbol(symbol_synonyms[k])
+                        for s in (k.upper(), k.lower()):
+                            if s != k and s not in state.symbol_synonyms:
+                                self.new_symbol_synonym(s, symbol_synonyms[k])
             # Build mappings
             self.compile_lookup_mappings()
 
