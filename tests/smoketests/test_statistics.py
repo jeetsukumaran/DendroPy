@@ -8,6 +8,11 @@ def test_mode():
     assert isinstance(res, list)
 
 
+def test_mode_without_binning():
+    assert mode([1.01, 1.02, 1.02], bin_size=None) == [1.02]
+    assert set(mode(["A", "C", "A", "C", "G"], bin_size=None)) == {"A", "C"}
+
+
 def test_empirical_cdf():
     res = empirical_cdf([1], 0)
     assert isinstance(res, float)
