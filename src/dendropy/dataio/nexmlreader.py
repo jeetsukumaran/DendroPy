@@ -93,7 +93,7 @@ class _AnnotationParser(object):
             self._parse_annotations(a, annotation)
 
     def _coerce_to_xml_schema_type(self, value, type_name):
-        if type_name in ("boolean"):
+        if type_name == "boolean":
             if value.lower() in ("1", "t", "true", "y", "yes",):
                 return True
             else:
@@ -107,18 +107,18 @@ class _AnnotationParser(object):
         return self._coerce_type(value, coerce_type)
 
     def _coerce_to_dendropy_type(self, value, type_name):
-        if type_name in ("decimalRange"):
+        if type_name == "decimalRange":
             try:
                 value = [float(v) for v in value.split()]
-            except KeyError:
+            except ValueError:
                 pass
         return value
 
     def _coerce_to_nexml_type(self, value, type_name):
-        if type_name in ("ContinuousSeq"):
+        if type_name == "ContinuousSeq":
             try:
                 value = [float(v) for v in value.split()]
-            except KeyError:
+            except ValueError:
                 pass
         return value
 
