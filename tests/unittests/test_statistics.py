@@ -33,6 +33,15 @@ from dendropy.utility import messaging
 
 _LOG = messaging.get_logger(__name__)
 
+class ModeTests(unittest.TestCase):
+
+    def test_mode_without_binning(self):
+        self.assertEqual(stats_dp.mode([1.01, 1.02, 1.02], bin_size=None), [1.02])
+        self.assertEqual(
+            set(stats_dp.mode(["A", "C", "A", "C", "G"], bin_size=None)),
+            {"A", "C"})
+
+
 class StableVarianceTests(unittest.TestCase):
 
     def test_large_offsets(self):
