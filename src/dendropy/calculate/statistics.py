@@ -326,16 +326,6 @@ class FishersExactTest(object):
         return [ [ table[1][0], table[0][0] ],
                 [table[1][1], table[0][1] ] ]
 
-    def _min_rotation(self):
-        """
-        Returns copy of self.table such that the smallest value is in the first
-        (upper left) cell.
-        """
-        table = [list(self.table[0]), list(self.table[1])]
-        while table[0][0] != self.min_value:
-            table = self._rotate_cw(table)
-        return table
-
     def _max_rotation(self):
         """
         Returns copy of self.table such that the largest value is in the first
@@ -371,7 +361,7 @@ class FishersExactTest(object):
         Returns list of probabilities of all tables *more* extreme than the
         current table.
         """
-        table = self._min_rotation()
+        table = [list(self.table[0]), list(self.table[1])]
         row_totals = [sum(table[0]), sum(table[1])]
         col_totals = [table[0][0] + table[1][0], table[0][1] + table[1][1]]
         p_vals = []
@@ -382,6 +372,8 @@ class FishersExactTest(object):
             table[0][1] = row_totals[0] - table[0][0]
             table[1][0] = col_totals[0] - table[0][0]
             table[1][1] = row_totals[1] - table[1][0]
+            if table[1][1] < 0:
+                break
             p_vals.append(self.probability_of_table(table))
         return p_vals
 
@@ -390,7 +382,7 @@ class FishersExactTest(object):
         Returns list of probabilities of all tables *less* extreme than the
         current table.
         """
-        table = self._min_rotation()
+        table = [list(self.table[0]), list(self.table[1])]
         row_totals = [sum(table[0]), sum(table[1])]
         col_totals = [table[0][0] + table[1][0], table[0][1] + table[1][1]]
         p_vals = []
@@ -412,7 +404,7 @@ class FishersExactTest(object):
         """
         Returns all tables that are *more* extreme than the current table.
         """
-        table = self._min_rotation()
+        table = [list(self.table[0]), list(self.table[1])]
         row_totals = [sum(table[0]), sum(table[1])]
         col_totals = [table[0][0] + table[1][0], table[0][1] + table[1][1]]
         left_tail_tables = []
@@ -423,6 +415,8 @@ class FishersExactTest(object):
             table[0][1] = row_totals[0] - table[0][0]
             table[1][0] = col_totals[0] - table[0][0]
             table[1][1] = row_totals[1] - table[1][0]
+            if table[1][1] < 0:
+                break
             left_tail_tables.append([list(table[0]), list(table[1])])
         return left_tail_tables
 
@@ -430,7 +424,7 @@ class FishersExactTest(object):
         """
         Returns all tables that are *less* extreme than the current table.
         """
-        table = self._min_rotation()
+        table = [list(self.table[0]), list(self.table[1])]
         row_totals = [sum(table[0]), sum(table[1])]
         col_totals = [table[0][0] + table[1][0], table[0][1] + table[1][1]]
         right_tail_tables = []
@@ -450,15 +444,15 @@ class FishersExactTest(object):
 
     def left_tail_p(self):
         """
-        Returns the sum of probabilities of this table and all others more
-        extreme.
+        Returns the probability of a top left cell less than or equal to the
+        observed one.
         """
         return self.probability_of_table(self.table) + self._sum_left_tail()
 
     def right_tail_p(self):
         """
-        Returns the sum of probabilities of this table and all others more
-        extreme.
+        Returns the probability of a top left cell greater than or equal to the
+        observed one.
         """
         return self.probability_of_table(self.table) + self._sum_right_tail()
 
@@ -471,7 +465,8 @@ class FishersExactTest(object):
         all_p_vals = self._get_left_tail_probs() + self._get_right_tail_probs()
         p_vals = []
         for p in all_p_vals:
-            if p <= p0:
+            # tolerance for equally probable tables that differ by round-off
+            if p <= p0 * (1 + 1e-7):
                 p_vals.append(p)
         return sum(p_vals) + p0
 

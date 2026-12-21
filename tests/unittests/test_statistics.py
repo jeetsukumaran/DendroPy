@@ -715,5 +715,23 @@ class FishersExactTests(dendropytest.ExtendedTestCase):
         p = ft.two_tail_p()
         self.assertAlmostEqual(p, 0.08026855207410688)
 
+    def testAgainstScipy(self):
+        # (table, left, right, two-sided) from scipy.stats.fisher_exact, with
+        # alternative="less", "greater" and "two-sided".
+        cases = (
+            ([[4, 3], [1, 4]], 0.9734848484848485, 0.24747474747474751, 0.29292929292929293),
+            ([[1, 0], [0, 1]], 1.0, 0.5, 1.0),
+            ([[0, 1], [1, 0]], 0.5, 1.0, 1.0),
+            ([[2, 0], [2, 4]], 1.0, 0.21428571428571425, 0.4285714285714285),
+            # two-sided sum includes a tie that differs by round-off
+            ([[1, 1], [1, 4]], 0.9523809523809524, 0.5238095238095237, 1.0),
+        )
+        for table, left, right, two in cases:
+            with self.subTest(table=table):
+                ft = stats_dp.FishersExactTest(table)
+                self.assertAlmostEqual(ft.left_tail_p(), left)
+                self.assertAlmostEqual(ft.right_tail_p(), right)
+                self.assertAlmostEqual(ft.two_tail_p(), two)
+
 if __name__ == "__main__":
     unittest.main()
