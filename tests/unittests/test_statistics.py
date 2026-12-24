@@ -89,6 +89,28 @@ class QuantileSampleSizeTests(unittest.TestCase):
                     stats_dp.quantile_5_95(list(reversed(range(size)))),
                     expected)
 
+class QuantileBoundsTests(unittest.TestCase):
+
+    def test_low_quantiles_stay_within_sample(self):
+        values = list(range(1, 11))
+        for qtype in [4, 5, 6, 8, 9]:
+            with self.subTest(qtype=qtype):
+                self.assertEqual(stats_dp.quantile(values, 0.02, qtype=qtype), 1)
+
+    def test_high_quantiles_stay_within_sample(self):
+        values = list(range(1, 11))
+        for qtype in [5, 6, 8, 9]:
+            with self.subTest(qtype=qtype):
+                self.assertEqual(stats_dp.quantile(values, 0.98, qtype=qtype), 10)
+
+    def test_interior_quantiles(self):
+        # same values as numpy.quantile with the matching method
+        values = list(range(1, 11))
+        expected = {4: 3.3, 5: 3.8, 6: 3.63, 7: 3.97, 8: 3.7433333, 9: 3.7575}
+        for qtype, value in expected.items():
+            with self.subTest(qtype=qtype):
+                self.assertAlmostEqual(stats_dp.quantile(values, 0.33, qtype=qtype), value)
+
 class HpdCalculationTests(dendropytest.ExtendedTestCase):
     """
     Test reference values as given by ``hpd.emp``, in the "TeachingDemos" package
