@@ -148,7 +148,7 @@ def quantile(values, q):
 #         UPDEPP (U.P. at Clarkfield)
 # Version 0.0.1 August 7. 2009
 def quantile(x, q,  qtype = 7, issorted = False):
-    from math import modf, floor
+    from math import floor
     """
     Args:
        x - input data
@@ -189,13 +189,16 @@ def quantile(x, q,  qtype = 7, issorted = False):
 
     a, b, c, d = abcd[qtype-1]
     n = len(x)
-    g, j = modf( a + (n+b) * q -1)
+    # modf truncates toward zero, so split on the floor instead to keep the
+    # fractional part non-negative for positions before the first value
+    pos = a + (n+b) * q - 1
+    j = int(floor(pos))
+    g = pos - j
     if j < 0:
         return y[0]
-    elif j >= n:
-        return y[n-1]   # oct. 8, 2010 y[n]???!! uncaught  off by 1 error!!!
+    elif j >= n - 1:
+        return y[n-1]
 
-    j = int(floor(j))
     if g ==  0:
        return y[j]
     else:
