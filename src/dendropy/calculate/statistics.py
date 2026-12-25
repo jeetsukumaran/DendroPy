@@ -240,10 +240,11 @@ def variance_covariance(data, population_variance=False):
 
     for i in range(D):
         for j in range(i+1): #  covariance symmetric, only do lower triangle of matrix
-            sum = 0.0
+            # Center before multiplication to avoid subtracting large raw moments.
+            total = 0.0
             for k in range(N):
-                sum += data[k][i]*data[k][j]
-            covar[i][j] = sum/denom - means[i]*means[j]*N/denom
+                total += (data[k][i] - means[i]) * (data[k][j] - means[j])
+            covar[i][j] = total / denom
 
     for j in range(D):
             for k in range(j+1):
