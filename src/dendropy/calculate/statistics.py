@@ -34,14 +34,14 @@ def _mean_and_variance_pop_n(values):
         # https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance
         if n == 1:
             shift = v
-        v -= shift
+        v = float(v) - float(shift)
         s += v
         ss += v*v
     if n == 0:
         raise IndexError("values in mean_and_variance cannot be empty")
     shift_mean = float(s)/n
     var = ss/n - shift_mean**2
-    return shift_mean + shift, var, n
+    return shift_mean + float(shift), var, n
 
 def mean_and_population_variance(values):
     """Returns the mean and population variance while only passing over the
