@@ -86,6 +86,8 @@ class OrderedSet(object):
         Note takes *index* of than value as key.
         """
         item = self._item_list[index]
+        if value != item and value in self._item_set:
+            raise ValueError("Replacement would create a duplicate")
         self._item_set.remove(item)
         self._item_set.add(value)
         self._item_list[index] = value
