@@ -190,9 +190,9 @@ def quantile(x, q,  qtype = 7, issorted = False):
     a, b, c, d = abcd[qtype-1]
     n = len(x)
     g, j = modf( a + (n+b) * q -1)
-    if j < 0:
+    if j + g <= 0:
         return y[0]
-    elif j >= n:
+    elif j >= n - 1:
         return y[n-1]   # oct. 8, 2010 y[n]???!! uncaught  off by 1 error!!!
 
     j = int(floor(j))
