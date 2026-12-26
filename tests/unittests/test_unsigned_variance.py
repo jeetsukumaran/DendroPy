@@ -1,4 +1,9 @@
-import numpy as np
+from unittest import SkipTest
+
+try:
+    import numpy as np
+except ImportError:
+    raise SkipTest("NumPy is needed for unsigned scalar inputs")
 
 from dendropy.calculate.statistics import _mean_and_variance_pop_n
 
