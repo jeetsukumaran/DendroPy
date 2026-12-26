@@ -69,7 +69,7 @@ def poisson_rv(rate, rng=None):
     MAX_EXPECTATION = 64.0 # larger than this and we have underflow issues
     if rate > MAX_EXPECTATION:
         r = rate/2.0
-        return poisson_rv(r) + poisson_rv(r)
+        return poisson_rv(r, rng=rng) + poisson_rv(r, rng=rng)
     L = math.exp(-1.0 * rate)
     p = 1.0
     k = 0.0
