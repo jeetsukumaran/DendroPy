@@ -24,6 +24,7 @@ Functions to calculate some general statistics.
 
 from dendropy.calculate import probability
 from operator import itemgetter
+from numbers import Integral
 
 def _mean_and_variance_pop_n(values):
     n = 0
@@ -32,6 +33,8 @@ def _mean_and_variance_pop_n(values):
     for n, v in enumerate(values, start=1):
         # RE shift for numerical stability, see
         # https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance
+        if isinstance(v, Integral):
+            v = int(v)
         if n == 1:
             shift = v
         v -= shift
