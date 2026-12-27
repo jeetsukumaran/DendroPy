@@ -242,6 +242,17 @@ class NexusTreeWriterGeneralOptionsTests(
                         expected_label = original_label
                     self.assertEqual(nd2.taxon.label, expected_label)
 
+    def test_carriage_return_in_taxon_label(self):
+        tree = dendropy.Tree.get(data="('box\r7',other);", schema="newick")
+        for translate in (True, False):
+            with self.subTest(translate=translate):
+                text = tree.as_string(schema="nexus", translate_tree_taxa=translate)
+                reread = dendropy.Tree.get(data=text, schema="nexus")
+                self.assertEqual(
+                    [node.taxon.label for node in reread.leaf_node_iter()],
+                    ["box\r7", "other"],
+                )
+
     def test_preserve_spaces(self):
         tree1 = newick_tree_writer_test_tree(
                 has_leaf_node_labels=False,

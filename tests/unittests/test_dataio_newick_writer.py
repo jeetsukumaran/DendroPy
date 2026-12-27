@@ -451,5 +451,28 @@ class NewickTreeWriterGeneralOptionsTests(
         for nd in tree2:
             self.assertEqual(nd.edge.length, 1000)
 
+
+class NewickCarriageReturnLabelTest(unittest.TestCase):
+
+    def test_carriage_return_in_label(self):
+        for label, token in (
+            ("box\r7", "'box\r7'"),
+            ("box\r", "'box\r'"),
+            ("box-7", "box-7"),
+            ("box\t7", "'box\t7'"),
+        ):
+            with self.subTest(label=label):
+                tree = dendropy.Tree()
+                tree.seed_node.new_child(taxon=tree.taxon_namespace.new_taxon(label))
+                tree.seed_node.new_child(taxon=tree.taxon_namespace.new_taxon("other"))
+                serialized = tree.as_string(schema="newick")
+                self.assertEqual(serialized.strip(), f"({token},other);")
+                reread = dendropy.Tree.get(data=serialized, schema="newick")
+                self.assertEqual(
+                    [node.taxon.label for node in reread.leaf_node_iter()],
+                    [label, "other"],
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
