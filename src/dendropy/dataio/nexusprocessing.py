@@ -797,7 +797,7 @@ def escape_nexus_token(
     label,
     preserve_spaces=False,
     quote_underscores=True,
-    protect_regex=r'''[()[\]{}\\\/,;:=*'"`+\-<>\0\t\n]''',
+    protect_regex=r'''[()[\]{}\\\/,;:=*'"`+\-<>\0\t\n\r]''',
 ):
     """
     Properly protects a NEXUS token.
