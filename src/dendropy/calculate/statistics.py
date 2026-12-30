@@ -88,7 +88,11 @@ def median(pool):
     else:
         idx1 = int(size/2) - 1
         idx2 = int(size/2)
-        return (copy[idx1] + copy[idx2]) / 2
+        from numbers import Integral
+        left, right = copy[idx1], copy[idx2]
+        if isinstance(left, Integral) and isinstance(right, Integral):
+            return (int(left) + int(right)) / 2
+        return (left + right) / 2
 
 def empirical_hpd(values, conf=0.05):
     """
