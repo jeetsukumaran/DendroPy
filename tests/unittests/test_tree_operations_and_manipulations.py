@@ -290,6 +290,15 @@ class TestTreeReorder(unittest.TestCase):
 
 class TreeMidpointRootingTest(ExtendedTestCase):
 
+    def testMidpointRootingPreservesAnExistingMidpointRoot(self):
+        tree = dendropy.Tree.get_from_string(
+            "[&R] ((((Homo:0.21,Pongo:0.21)HP:0.28,Macaca:0.49)HPM:0.13,Ateles:0.62)HPMA:0.38,Galago:1.00)Root:0.0;",
+            "newick",
+        )
+        tree.reroot_at_midpoint()
+        for leaf in tree.leaf_node_iter():
+            self.assertAlmostEqual(leaf.distance_from_root(), 1.0)
+
     def testMidpointRooting(self):
         taxa = dendropy.TaxonNamespace()
         test_trees = dendropy.TreeList.get_from_path(pathmap.tree_source_path('pythonidae.random.bd0301.randomly-rooted.tre'),
